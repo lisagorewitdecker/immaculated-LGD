@@ -1,0 +1,50 @@
+{
+  "name": "Immaculater",
+  "description": "A to-do list (Getting Things Done) web app built on Django.",
+  "repository": "https://github.com/lisagorewitdecker/immaculated-LGD",
+  "keywords": ["python", "django", "gtd", "todo"],
+  "stack": "heroku-24",
+  "buildpacks": [
+    {"url": "heroku/python"}
+  ],
+  "formation": {
+    "web": {"quantity": 1, "size": "basic"}
+  },
+  "addons": [
+    {"plan": "heroku-postgresql:essential-0", "as": "DATABASE"}
+  ],
+  "env": {
+    "DJANGO_SECRET_KEY": {
+      "description": "Django SECRET_KEY.",
+      "generator": "secret"
+    },
+    "FERNET_COOKIE_KEY": {
+      "description": "Fernet key for cookies. Generate with: python -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())'",
+      "required": true
+    },
+    "FERNET_PROTOBUF_KEY": {
+      "description": "Fernet key for stored to-do lists. Generate it like FERNET_COOKIE_KEY but use a different key, and never lose it.",
+      "required": true
+    },
+    "USE_ALLAUTH": {
+      "description": "Use django-allauth (including the Slack provider behind the 'Sign In With Slack' buttons).",
+      "value": "True"
+    },
+    "ALLAUTH_SLACK_CLIENT_ID": {
+      "description": "Client ID from https://api.slack.com/apps > Basic Information > App Credentials. Set the Slack app's redirect URL to https://<your-app>.herokuapp.com/accounts/slack/login/callback/",
+      "required": false
+    },
+    "ALLAUTH_SLACK_SECRET": {
+      "description": "Client Secret from the same Slack app.",
+      "required": false
+    },
+    "DJANGO_ALLOWED_HOSTS": {
+      "description": "Comma-separated host names, e.g. <your-app>.herokuapp.com",
+      "required": false
+    },
+    "IMMACULATER_SUPPORT_EMAIL": {
+      "description": "Support email address shown on the sign-in page.",
+      "required": false
+    }
+  }
+}

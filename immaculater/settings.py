@@ -230,6 +230,20 @@ SLACK_PIPELINES = [
 
 if USE_ALLAUTH:
     LOGIN_REDIRECT_URL = '/todo/'
+    # The "Sign In With Slack" buttons use the allauth Slack provider when
+    # USE_ALLAUTH is True. Configure its credentials either via these
+    # environment variables or via a Slack "Social application" in the Django
+    # admin, but not both. The Slack app's redirect URL must be
+    # https://<your-domain>/accounts/slack/login/callback/
+    if os.environ.get('ALLAUTH_SLACK_CLIENT_ID'):
+        SOCIALACCOUNT_PROVIDERS = {
+            'slack': {
+                'APP': {
+                    'client_id': os.environ['ALLAUTH_SLACK_CLIENT_ID'],
+                    'secret': os.environ.get('ALLAUTH_SLACK_SECRET', ''),
+                },
+            },
+        }
 else:
     LOGIN_URL = '/todo/login'
 
