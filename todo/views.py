@@ -46,6 +46,7 @@ from django.http import HttpResponseBadRequest
 from django.http import JsonResponse
 from django.shortcuts import redirect
 from django.template.response import TemplateResponse
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.decorators import method_decorator
 from django.utils.encoding import escape_uri_path
@@ -56,6 +57,7 @@ from django.views.decorators.csrf import csrf_exempt
 from cryptography.fernet import Fernet, InvalidToken
 from google.protobuf import message
 from allauth.socialaccount import models as allauth_models
+from allauth.socialaccount.adapter import get_adapter as get_socialaccount_adapter
 from jwt_auth import settings as jwt_auth_settings
 from immaculater import jwt
 
@@ -1298,8 +1300,22 @@ def about(request):
 @never_cache
 def login(request):
   logout(request)
-  d = {"Title": "Login", "UseAllauth": settings.USE_ALLAUTH}
+  d = {"Title": "Login",
+       "UseAllauth": settings.USE_ALLAUTH,
+       "SlackLoginUrl": _slack_login_url(request)}
   return TemplateResponse(request, "login_with_slack.html", d)
+
+
+def _slack_login_url(request):
+  """Returns the URL of the "Sign In With Slack" buttons, or None to hide them."""
+  if not settings.USE_ALLAUTH:
+    return reverse('slack_auth')
+  try:
+    provider = get_socialaccount_adapter(request).get_provider(request, 'slack')
+  except allauth_models.SocialApp.DoesNotExist:
+    # Neither ALLAUTH_SLACK_CLIENT_ID nor a Slack "Social application" is configured.
+    return None
+  return provider.get_login_url(request, process='login', next='/todo/')
 
 
 @djpjax.pjax()

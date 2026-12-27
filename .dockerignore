@@ -1,0 +1,15 @@
+.git
+.github
+.idea
+.env
+.env.*
+**/__pycache__
+**/*.py[cod]
+venv
+clivenv
+venv_host_os
+actions-runner
+chrome
+staticfiles
+db.sqlite3
+*.log
