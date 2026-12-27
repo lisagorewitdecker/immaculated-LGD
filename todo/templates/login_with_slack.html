@@ -6,6 +6,7 @@
   <script src="https://use.fontawesome.com/2396930064.js"></script>
 
 {% load static %}
+{% load socialaccount %}
   <link rel="shortcut icon" type="image/png" href="{% static Favicon %}">
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
@@ -40,7 +41,7 @@
 
                             <div style="margin-bottom: 25px" class="input-group">
                                         <span class="input-group-addon"><i class="fa fa-user"></i></span>
-                                        <input id="login-username" type="text" class="form-control" name="username" value="" placeholder="username or email">
+                                        <input id="login-username" type="text" class="form-control" name="{% if UseAllauth %}login{% else %}username{% endif %}" value="" placeholder="username or email">
                                     </div>
 
                             <div style="margin-bottom: 25px" class="input-group">
@@ -55,7 +56,7 @@
 
                                     <div class="col-sm-12 controls">
                                       <input type="submit" value="Sign In" class="btn btn-success">
-                                      <a id="btn-slacklogin" href="{% url 'slack_auth' %}" class="btn btn-primary"><i class="fa fa-slack"></i> Sign In With Slack</a>
+                                      <a id="btn-slacklogin" href="{% if UseAllauth %}{% provider_login_url 'slack' process='login' next='/todo/' %}{% else %}{% url 'slack_auth' %}{% endif %}" class="btn btn-primary"><i class="fa fa-slack"></i> Sign In With Slack</a>
 
                                     </div>
                                 </div>
@@ -149,7 +150,7 @@
                                 <div style="padding-top:20px"  class="form-group">
 
                                     <div class="offset-md-3 col-md-9">
-                                        <a href='{% url 'slack_auth' %}' id="btn-slacksignup" class="btn btn-primary"><i class="fa fa-slack"></i> &nbsp; Sign Up with Slack</a>
+                                        <a href="{% if UseAllauth %}{% provider_login_url 'slack' process='login' next='/todo/' %}{% else %}{% url 'slack_auth' %}{% endif %}" id="btn-slacksignup" class="btn btn-primary"><i class="fa fa-slack"></i> &nbsp; Sign Up with Slack</a>
                                     </div>
 
                                 </div>

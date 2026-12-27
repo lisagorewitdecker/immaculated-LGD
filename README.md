@@ -361,6 +361,54 @@ address (that's configurable) and password resets will be possible via email if
 you've signed up for the Sendgrid heroku addon. Set the environment variable
 `SENDGRID_API_KEY` appropriately.
 
+### Sign In With Slack (allauth)
+
+When `USE_ALLAUTH` is `True`, the "Sign In With Slack" and "Sign Up with
+Slack" buttons on `/todo/login` use the allauth Slack provider
+(`/accounts/slack/login/`, Sign in with Slack / OpenID Connect) instead of the
+legacy `django-slack-oauth` flow (`/slack/`), which only works with classic
+Slack apps.
+
+1. At https://api.slack.com/apps create (or open) your app. Under **OAuth &
+   Permissions** add the redirect URL
+   `https://<your-app>.herokuapp.com/accounts/slack/login/callback/` (locally,
+   `http://localhost:8000/accounts/slack/login/callback/`) and the user token
+   scopes `openid`, `email`, and `profile`.
+2. Copy the **Client ID** and **Client Secret** from **Basic Information →
+   App Credentials**.
+3. Either set them as config vars (and do not also add a Slack social
+   application in the admin):
+
+   ```
+   heroku config:set USE_ALLAUTH=True ALLAUTH_SLACK_CLIENT_ID=xxxx.xxxx ALLAUTH_SLACK_SECRET=yyyy
+   ```
+
+   or add a Slack "Social application" in the Django admin.
+
+## Deploying to Heroku with PostgreSQL
+
+`app.json` describes the Heroku app: the Python buildpack, a Heroku Postgres
+database (which provides `DATABASE_URL`, read by `settings.py` via
+`dj-database-url`), and the config vars. The `release` process in the
+`Procfile` runs `python manage.py migrate` on every deploy.
+
+```
+heroku create <your-app>
+heroku addons:create heroku-postgresql:essential-0 --app <your-app>
+heroku config:set --app <your-app> \
+  DJANGO_SECRET_KEY="$(python -c 'from django.core.management.utils import get_random_secret_key as g; print(g())')" \
+  FERNET_COOKIE_KEY="$(python -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())')" \
+  FERNET_PROTOBUF_KEY="$(python -c 'from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())')" \
+  DJANGO_ALLOWED_HOSTS=<your-app>.herokuapp.com \
+  USE_ALLAUTH=True
+git push heroku main
+heroku run python manage.py createsuperuser --app <your-app>
+```
+
+Back up `FERNET_PROTOBUF_KEY`; without it the stored to-do lists cannot be
+decrypted. In the Django admin, set the **Sites** entry's domain to your host
+name.
+
 ## Security Updates
 
 You might want to subscribe to

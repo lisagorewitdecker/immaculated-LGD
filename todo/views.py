@@ -1298,7 +1298,7 @@ def about(request):
 @never_cache
 def login(request):
   logout(request)
-  d = {"Title": "Login"}
+  d = {"Title": "Login", "UseAllauth": settings.USE_ALLAUTH}
   return TemplateResponse(request, "login_with_slack.html", d)
 
 
