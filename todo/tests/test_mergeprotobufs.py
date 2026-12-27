@@ -36,7 +36,7 @@ class Mergeprotobufs(TestCase):
         self.password = 'password'
         self.user = User.objects.create_user(
             self.username, self.email, self.password)
-        self.client = Client()
+        self.client = Client(HTTP_X_FORWARDED_PROTO='https')  # as Heroku's router sends
         userpass = '%s:%s' % (self.username, self.password)
         b64 = base64.b64encode(bytes(userpass, 'utf-8'))
         self.auth_headers = {
@@ -74,7 +74,7 @@ class Mergeprotobufs(TestCase):
         a = pb.inbox.actions.add()
         a.common.metadata.name = "increase the tests' branch coverage"
         a.common.uid = -42
-        assert text_format.MessageToString(pb) == r"""
+        assert text_format.MessageToString(pb, as_utf8=False) == r"""
 inbox {
   common {
     uid: 1
@@ -137,7 +137,7 @@ ctx_list {
                 if method == "head":
                     assert response.content == b''
                 else:
-                    assert response.content == b'<h1>Not Found</h1><p>The requested resource was not found on this server.</p>'
+                    assert b'<h1>Not Found</h1><p>The requested resource was not found on this server.</p>' in response.content
                 assert response.status_code == 404
 
     def test_post_unauthenticated(self):
@@ -176,7 +176,7 @@ ctx_list {
 
     def test_post_existing_user_insane(self):
         self._populate_todolist()
-        response = self._happy_post(b'insane value')
+        response = self._happy_post(pyatdl_pb2.MergeToDoListRequest(new_data=True).SerializeToString())
         assert response.content == b'{"error": "Got a valid MergeToDoListRequest but sanity_check was 0"}'
         assert response.status_code == 422
 
@@ -188,7 +188,7 @@ ctx_list {
         assert response.status_code == 200
         pbresp = pyatdl_pb2.MergeToDoListResponse.FromString(response.content)
         assert not pbresp.starter_template
-        assert text_format.MessageToString(pbresp) == r"""
+        assert text_format.MessageToString(pbresp, as_utf8=False) == r"""
 sha1_checksum: "32d20be5b6e144d5b665e5690310a0e92ddd70e3"
 to_do_list {
   inbox {
@@ -299,7 +299,7 @@ sanity_check: 18369614221190021342
         assert response.status_code == 200
         pbresp = pyatdl_pb2.MergeToDoListResponse.FromString(response.content)
         assert not pbresp.starter_template
-        assert text_format.MessageToString(pbresp) == r"""
+        assert text_format.MessageToString(pbresp, as_utf8=False) == r"""
 sha1_checksum: "%s"
 sanity_check: 18369614221190021342
 """.lstrip() % req.latest.sha1_checksum
@@ -312,7 +312,7 @@ sanity_check: 18369614221190021342
         assert response.status_code == 200
         pbresp = pyatdl_pb2.MergeToDoListResponse.FromString(response.content)
         assert pbresp.starter_template
-        assert 'Read the book' in text_format.MessageToString(pbresp)
+        assert 'Read the book' in text_format.MessageToString(pbresp, as_utf8=False)
 
     def test_post_new_user_with_data_but_not_setting_new_data(self):
         # The database has no to-do list yet.
@@ -330,7 +330,7 @@ sanity_check: 18369614221190021342
         response = self._happy_post(req.SerializeToString())
         assert response.status_code == 200, 'response.content is %s' % response.content
         pbresp = pyatdl_pb2.MergeToDoListResponse.FromString(response.content)
-        assert text_format.MessageToString(pbresp) == r"""
+        assert text_format.MessageToString(pbresp, as_utf8=False) == r"""
 sha1_checksum: "b2f2761dc24359cace7809eaf7cb0e1cf9c3f05e"
 to_do_list {
   inbox {

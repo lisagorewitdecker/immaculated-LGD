@@ -13,7 +13,11 @@ import time
 
 import gflags as flags  # https://code.google.com/p/python-gflags/
 
-from google.protobuf.pyext._message import SetAllowOversizeProtos
+try:
+  from google.protobuf.pyext._message import SetAllowOversizeProtos
+except ImportError:  # upb/python backends (protobuf>=4.21) have no oversize limit to lift.
+  def SetAllowOversizeProtos(unused_allow):
+    pass
 
 from . import action
 from . import common

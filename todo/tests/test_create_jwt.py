@@ -4,6 +4,7 @@ from __future__ import unicode_literals
 import base64
 import freezegun
 import json
+import jwt as pyjwt
 import pytest
 import re
 from django.test import TestCase
@@ -29,7 +30,7 @@ class CreateJwt(TestCase):
     self.password = 'password013245467789ABDCKJLSDFUIEWTYGHPHQA'
     self.user = User.objects.create_user(
       self.username, self.email, self.password)
-    self.client = Client()
+    self.client = Client(HTTP_X_FORWARDED_PROTO='https')  # as Heroku's router sends
     b64 = base64.b64encode(bytes(f'{self.username}:{self.password}', 'utf-8'))
     assert len(b64) == 96
     self.auth_headers = {
@@ -48,9 +49,8 @@ class CreateJwt(TestCase):
       response_content = json.loads(response.content)
       self.assertEqual(response.status_code, 201)
       self.assertEqual(list(response_content.keys()), ['token'])
-      assert re.match(
-        r'^eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9\.[^.]+\.[^.]+$',
-        response_content['token'])
+      assert re.match(r'^[^.]+\.[^.]+\.[^.]+$', response_content['token'])
+      assert pyjwt.get_unverified_header(response_content['token']) == {'alg': 'HS256', 'typ': 'JWT'}
       assert jwt_decode_handler(response_content['token']) == {'slug': slug, 'expiry': '571881600'}
       response_content = json.loads(response.content)
 
