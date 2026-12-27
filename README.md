@@ -385,6 +385,26 @@ Slack apps.
 
    or add a Slack "Social application" in the Django admin.
 
+## Running with Docker and PostgreSQL
+
+`docker-compose.yml` runs the app the way Heroku does: a PostgreSQL 17
+database (`db`), a one-off `release` service that runs
+`python manage.py migrate`, and gunicorn (`web`).
+
+```
+cp .env.example .env    # fill in the keys; see the comments in it
+docker compose up --build -d
+docker compose run --rm release python manage.py createsuperuser
+open http://localhost:8000/todo/
+```
+
+The database is kept in the `pgdata` volume and is published on
+`127.0.0.1:5432` (user, password and database `immaculater`; set
+`POSTGRES_PASSWORD` in `.env` before the first start to change the password),
+so `psql` or DataGrip can connect to it. If those ports are taken, set
+`WEB_PORT` and `POSTGRES_PORT` in `.env`. The stack serves plain HTTP on
+localhost, so `.env.example` sets `DJANGO_DEBUG=True`; never do that on Heroku.
+
 ## Deploying to Heroku with PostgreSQL
 
 `app.json` describes the Heroku app: the Python buildpack, a Heroku Postgres

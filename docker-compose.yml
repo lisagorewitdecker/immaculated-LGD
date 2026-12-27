@@ -1,0 +1,54 @@
+# Local deployment: PostgreSQL + immaculater behind gunicorn.
+#
+#   cp .env.example .env   # then fill in the keys (see README "Running with Docker")
+#   docker compose up --build -d
+#   docker compose run --rm release python manage.py createsuperuser
+#
+# Open http://localhost:8000/todo/
+name: immaculater
+
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: immaculater
+      POSTGRES_USER: immaculater
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-immaculater}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U immaculater -d immaculater"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  # Mirrors the Procfile "release" process: migrate before the web process starts.
+  release:
+    image: immaculater:local
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://immaculater:${POSTGRES_PASSWORD:-immaculater}@db:5432/immaculater
+    command: python manage.py migrate --noinput
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    image: immaculater:local
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://immaculater:${POSTGRES_PASSWORD:-immaculater}@db:5432/immaculater
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8000}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      release:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+volumes:
+  pgdata:
