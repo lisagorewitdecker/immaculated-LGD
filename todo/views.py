@@ -620,7 +620,7 @@ def five_hundred(request):
 @xframe_options_sameorigin
 @never_cache
 @login_required
-def as_text(request, the_view_filter):
+def as_text(request, the_view_filter=None):
   if request.method != 'GET':
     raise Http404()
   response = HttpResponse(content_type='text/plain;charset=utf-8')
