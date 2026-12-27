@@ -14,10 +14,13 @@ import time
 import gflags as flags  # https://code.google.com/p/python-gflags/
 
 try:
-  from google.protobuf.pyext._message import SetAllowOversizeProtos
-except ImportError:  # upb/python backends (protobuf>=4.21) have no oversize limit to lift.
-  def SetAllowOversizeProtos(unused_allow):
-    pass
+  from google._upb._message import SetAllowOversizeProtos
+except ImportError:  # Older protobuf installations may use the pyext backend.
+  try:
+    from google.protobuf.pyext._message import SetAllowOversizeProtos
+  except ImportError:  # Backends without an oversize limit need no configuration.
+    def SetAllowOversizeProtos(unused_allow):
+      pass
 
 from . import action
 from . import common
@@ -493,7 +496,7 @@ class ToDoList(object):
     if not pb.HasField('root'):
       raise errors.DataError(f"protocol buffer error: the root folder, with UID={uid.ROOT_FOLDER_UID}, is required")
     if not pb.HasField('ctx_list'):
-      raise errors.DataError(f"protocol buffer error: the ctx_list is required")
+      raise errors.DataError("protocol buffer error: the ctx_list is required")
     inbox = prj.Prj.DeserializedProtobuf(
       pb.inbox.SerializeToString())
     root = folder.Folder.DeserializedProtobuf(

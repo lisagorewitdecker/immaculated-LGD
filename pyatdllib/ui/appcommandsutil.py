@@ -10,10 +10,11 @@ from __future__ import absolute_import
 from __future__ import unicode_literals
 from __future__ import print_function
 
-import six
+import inspect
 import time
 
 import gflags as flags
+import six
 
 from third_party.google.apputils.google.apputils import app
 from third_party.google.apputils.google.apputils import appcommands
@@ -54,6 +55,17 @@ class IncorrectUsageError(Exception):
 _UICMD_MODULE_NAME = 'ui.uicmd'
 
 
+def _CommandDoc(cmd):
+  """Returns a command docstring with consistent indentation."""
+  doc = cmd.__doc__
+  lines = inspect.cleandoc(doc).splitlines()
+  if not lines:
+    return ''
+  normalized = '\n'.join(
+    [lines[0]] + [('  ' + line) if line else '' for line in lines[1:]])
+  return normalized + ('\n' if doc.endswith('\n') else '')
+
+
 def _GenAppcommandsUsage(cmd, printer):
   """Returns a replacement for app.usage."""
   # pylint: disable=too-many-arguments,unused-argument
@@ -63,7 +75,7 @@ def _GenAppcommandsUsage(cmd, printer):
     printer('%s: Incorrect usage; details below.' % show_cmd)
     printer('Correct usage is as follows:')
     printer('')
-    for line in ('  ' + cmd.__doc__.rstrip()).splitlines():
+    for line in ('  ' + _CommandDoc(cmd).rstrip()).splitlines():
       printer(line)
     # Print out str(FLAGS) for just the UICmd-specific flags.
     tmp_flags = flags.FlagValues()
@@ -286,7 +298,8 @@ class Namespace(object):
     if not canonical_name:
       raise CmdNotFoundError('Command not found: "%s"' % name)
     cmd = self._cmd_list[canonical_name]
-    if cmd.__doc__.strip():
+    command_doc = _CommandDoc(cmd)
+    if command_doc.strip():
       flags_help = ''
       cmd_flags = self._flag_values_by_cmd[canonical_name]
       if cmd_flags.RegisteredFlags():
@@ -295,7 +308,7 @@ class Namespace(object):
         flags_help += cmd_flags.GetHelp(prefix + '  ')
         flags_help = _DeleteSpecialFlagHelp(flags_help)
         flags_help += '\n\n'
-      return cmd.__doc__ + flags_help
+      return command_doc + flags_help
     else:
       raise AssertionError('No class docstring found for command %s' % name)
 
