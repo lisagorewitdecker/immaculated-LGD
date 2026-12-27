@@ -154,6 +154,7 @@ def _TestDeserializationOfChecksumWithData(bytestring, cksum):
   uncompressed_payload = pb.payload
   if pb.payload_is_zlib_compressed:
     uncompressed_payload = zlib.decompress(pb.payload)
+  tdl.SetAllowOversizeProtos(FLAGS.pyatdl_allow_infinite_memory_for_protobuf)
   try:
     pyatdl_pb2.ToDoList.FromString(uncompressed_payload)
   except message.DecodeError:
