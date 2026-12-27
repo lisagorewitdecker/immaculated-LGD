@@ -20,7 +20,7 @@ psycopg2-binary>=2.9.10
 pycparser>=2.22
 PyJWT>=2.15.0
 python-binary-memcached>=0.31.2
-python-dateutil>=2.9.0
+python-dateutil>=4.0.0
 python-gflags==3.1.2
 python-http-client>=3.3.7
 python3-openid==3.2.0
@@ -29,7 +29,7 @@ requests>=2.33.0
 requests-oauthlib>=2.0.0
 sendgrid>=6.11.0
 sentry-sdk>=2.8.0
-six>=1.16.0
+six>=1.17.0
 sqlparse>=0.6.1
 uhashring>=2.3
 urllib3>=2.8.0
