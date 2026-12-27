@@ -4,6 +4,7 @@ from __future__ import absolute_import
 from __future__ import unicode_literals
 from __future__ import print_function
 
+import base64
 import json
 import shlex
 import random
@@ -32,11 +33,20 @@ class ImmaculaterTestCase(test_helper.TestHelper):
     FLAGS.pyatdl_allow_infinite_memory_for_protobuf = True
 
   def testBase64RandomSlug(self):
-    random.seed(37)
-    self.assertEqual(immaculater.Base64RandomSlug(64), "rpsX756q178")
-    self.assertEqual(immaculater.Base64RandomSlug(64), "1aKDCaH7XnA")
-    self.assertEqual(immaculater.Base64RandomSlug(64), "h8ob-650mcs")  # url-safe
-    self.assertEqual(immaculater.Base64RandomSlug(8), "SA")
+    slug = immaculater.Base64RandomSlug(64)
+    self.assertEqual(len(slug), 11)
+    self.assertRegex(slug, r'^[A-Za-z0-9_-]+$')
+    self.assertEqual(
+      len(base64.urlsafe_b64decode(slug + '=' * (-len(slug) % 4))), 8)
+    self.assertNotEqual(slug, immaculater.Base64RandomSlug(64))
+
+    one_byte_slug = immaculater.Base64RandomSlug(8)
+    self.assertEqual(len(one_byte_slug), 2)
+    self.assertEqual(
+      len(base64.urlsafe_b64decode(
+        one_byte_slug + '=' * (-len(one_byte_slug) % 4))), 1)
+    with self.assertRaises(ValueError):
+      immaculater.Base64RandomSlug(7)
 
   def testBatchMode(self):
     FLAGS.pyatdl_show_uid = True
