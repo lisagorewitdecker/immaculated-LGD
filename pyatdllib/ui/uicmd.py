@@ -13,7 +13,7 @@ from __future__ import print_function
 import base64
 import datetime
 import json
-import pipes
+import shlex
 import pytz
 import random
 import re
@@ -115,7 +115,7 @@ def _ListingForContext(show_uid, show_timestamps, context):
       _DeletedStr(context.is_deleted if context is not None else False),
       _ConcatenatedTimestampStr(context, show_timestamps),
       _ActiveStr(True if context is None else context.is_active),
-      pipes.quote(context.name if context is not None
+      shlex.quote(context.name if context is not None
                   else FLAGS.no_context_display_string))
 
 
@@ -150,7 +150,7 @@ def _ListingForOneItem(show_uid, show_timestamps, item, to_do_list, name_overrid
   in_context = ''
   if hasattr(item, 'ctx_uid'):
     if item.ctx_uid is None:
-      in_context = ' --in-context-- %s' % pipes.quote(
+      in_context = ' --in-context-- %s' % shlex.quote(
         FLAGS.no_context_display_string)
     else:
       context = to_do_list.ContextByUID(item.ctx_uid)
@@ -158,13 +158,13 @@ def _ListingForOneItem(show_uid, show_timestamps, item, to_do_list, name_overrid
         raise AssertionError(
           "The protobuf has a bad Context association with an Action. item.ctx_uid=%s item.uid=%s"
           % (item.ctx_uid, item.uid))
-      in_context = ' --in-context-- %s' % pipes.quote(context.name)
+      in_context = ' --in-context-- %s' % shlex.quote(context.name)
   return '%s%s%s%s%s%s' % (
     lead,
     'uid=%s ' % item.uid if show_uid else '',
     completed_str,
     active_str,
-    pipes.quote(name_override if name_override is not None else item.name),
+    shlex.quote(name_override if name_override is not None else item.name),
     in_context_override if in_context_override is not None else in_context)
 
 
@@ -1089,7 +1089,7 @@ class UICmdDo(UICmd):  # TODO(chandler): UndoableUICmd, correct?
     if len(args) == 2:
       action_name = args[-1]
     else:
-      action_name = ' '.join(pipes.quote(arg) for arg in args[1:])
+      action_name = ' '.join(shlex.quote(arg) for arg in args[1:])
     cwc = state.CurrentWorkingContainer()
     state.SetCurrentWorkingContainer(state.GetContainerFromPath('uid=1'))
     try:
@@ -1119,7 +1119,7 @@ class UICmdMaybe(UICmd):  # aspire, maybe TODO(chandler): UndoableUICmd, correct
     if len(args) == 2:
       action_name = args[-1]
     else:
-      action_name = ' '.join(pipes.quote(arg) for arg in args[1:])
+      action_name = ' '.join(shlex.quote(arg) for arg in args[1:])
     cwc = state.CurrentWorkingContainer()
     state.SetCurrentWorkingContainer(state.GetContainerFromPath('uid=1'))
     try:
@@ -2764,7 +2764,7 @@ def ParsePyatdlPromptAndExecute(the_state, space_delimited_argv):
   cmds = []
   if argv and argv[0] and argv[0][0] == '+':
     argv[0] = argv[0][1:]
-    cmds.append(['echo', *(pipes.quote(x) for x in argv[:-1]), f'{pipes.quote(argv[-1])}:'])
+    cmds.append(['echo', *(shlex.quote(x) for x in argv[:-1]), f'{shlex.quote(argv[-1])}:'])
   cmds.append(argv)
   try:
     for cmd in cmds:

@@ -12,7 +12,7 @@ import json
 import jwt as pyjwt
 import io
 import os
-import pipes
+import shlex
 import re
 import six
 import logging
@@ -298,7 +298,7 @@ def _execute_cmd(request, uid, template_dict, cookie_value=None):
     if destination == 'uid=0':
       destination = ':__actions_without_context'
     value = request.POST.get('noteText', '').replace('\r\n', '\n').replace('\n', '\\n')
-    command_line = 'note --replace %s %s' % (destination, pipes.quote(value),)
+    command_line = 'note --replace %s %s' % (destination, shlex.quote(value),)
     cmd_result = _apply_batch_of_commands(
         request.user,
         [command_line],
@@ -361,7 +361,7 @@ def _execute_cmd(request, uid, template_dict, cookie_value=None):
       new_name = request.POST.get('new_name', '')
       if not new_name:
         return None, _error_page(request, 'Cannot rename to the empty string')
-      command_line = '%s --allow_slashes --autoctx uid=%s %s' % (cmd, uid, pipes.quote(new_name))
+      command_line = '%s --allow_slashes --autoctx uid=%s %s' % (cmd, uid, shlex.quote(new_name))
       cmd_result = _apply_batch_of_commands(
           request.user,
           [command_line],
@@ -392,7 +392,7 @@ def _execute_cmd(request, uid, template_dict, cookie_value=None):
       prj = request.POST.get('prj', '')
       cmd_result = _apply_batch_of_commands(
           request.user,
-          ['%s %s' % (cmd, pipes.quote(prj))] if prj else [cmd],
+          ['%s %s' % (cmd, shlex.quote(prj))] if prj else [cmd],
           read_only=False)
       if prj:
         template_dict["Flash"] = "<strong>Project marked unreviewed.</strong>"
@@ -454,8 +454,8 @@ def _apply_batch_of_commands(user, batch, read_only, saved_read=None, cookie=Non
   if cookie is not None:
     # Swallow errors if we have a bad cookie.
     wrapper.write('cd --swallow_errors uid=%d\n' % cookie.cwc_uid)
-    wrapper.write('view %s\n' % pipes.quote(cookie.view))
-    wrapper.write('sort %s\n' % pipes.quote(cookie.sort))
+    wrapper.write('view %s\n' % shlex.quote(cookie.view))
+    wrapper.write('sort %s\n' % shlex.quote(cookie.sort))
   for b in batch:
     assert not b.endswith('\n'), b
     wrapper.write(b)
@@ -690,7 +690,7 @@ def search(request):
       request.user,
       ["view all_even_deleted",
        "sort alpha",
-       "hypertext --search_query %s /todo" % pipes.quote(search_query) if search_query else "hypertext /todo"],
+       "hypertext --search_query %s /todo" % shlex.quote(search_query) if search_query else "hypertext /todo"],
       read_only=True)
     template_dict["Hypertext"] = '\n'.join(x['printed'])
   except immaculater.Error as e:
@@ -753,7 +753,7 @@ def contexts(request):
   if new_ctx:
     try:
       mkctx = _apply_batch_of_commands(
-          request.user, ['mkctx --verbose %s' % pipes.quote(new_ctx)], read_only=False)
+          request.user, ['mkctx --verbose %s' % shlex.quote(new_ctx)], read_only=False)
       saved_read = mkctx['saved_read']
       assert saved_read is not None
       assert len(mkctx['printed']) == 1, mkctx['printed']
@@ -801,7 +801,7 @@ def context(request, uid):
     try:
       batch = ['cd uid=1',
                'mkact --verbose --autoprj --allow_slashes --context uid=%d %s' % (
-                 uid, pipes.quote(new_action))]
+                 uid, shlex.quote(new_action))]
       mkact = _apply_batch_of_commands(request.user, batch, read_only=False)
       saved_read = mkact['saved_read']
       assert saved_read is not None
@@ -875,7 +875,7 @@ def projects(request):
       mkprj = _apply_batch_of_commands(
           request.user,
           ['cd /',
-           'mkprj --verbose --allow_slashes %s' % pipes.quote(new_prj)],
+           'mkprj --verbose --allow_slashes %s' % shlex.quote(new_prj)],
           read_only=False)
       saved_read = mkprj['saved_read']
       assert saved_read is not None
@@ -892,8 +892,8 @@ def projects(request):
     try:
       mkdir = _apply_batch_of_commands(
           request.user,
-          ['cd %s' % pipes.quote(os.path.dirname(new_folder)),
-           'mkdir %s' % pipes.quote(os.path.basename(new_folder))],
+          ['cd %s' % shlex.quote(os.path.dirname(new_folder)),
+           'mkdir %s' % shlex.quote(os.path.basename(new_folder))],
           read_only=False)
       saved_read = mkdir['saved_read']
       assert saved_read is not None
@@ -948,7 +948,7 @@ def project(request, uid):
       mkact = _apply_batch_of_commands(
           request.user,
           ['cd uid=%d' % uid,
-           'mkact --verbose --noautoprj --allow_slashes %s' % pipes.quote(new_action)],
+           'mkact --verbose --noautoprj --allow_slashes %s' % shlex.quote(new_action)],
           read_only=False)
       saved_read = mkact['saved_read']
       assert saved_read is not None
@@ -1094,7 +1094,7 @@ def _create_new_action(request, template_dict, var_name='new_action'):
        result = _apply_batch_of_commands(
            request.user,
            ['cd uid=1',
-            'mkact --verbose --autoprj --allow_slashes %s' % (pipes.quote(new_action),)],  # a.k.a. touch
+            'mkact --verbose --autoprj --allow_slashes %s' % (shlex.quote(new_action),)],  # a.k.a. touch
            read_only=False)
        assert len(result['printed']) == 1, result['printed']
        uid = result['printed'][0].strip()
@@ -1111,8 +1111,8 @@ def _create_new_project(request, template_dict):
     try:
        result = _apply_batch_of_commands(
            request.user,
-           ['cd %s' % (pipes.quote(FLAGS.pyatdl_separator),),
-            'mkprj --verbose --allow_slashes %s' % (pipes.quote(new_project),)],
+           ['cd %s' % (shlex.quote(FLAGS.pyatdl_separator),),
+            'mkprj --verbose --allow_slashes %s' % (shlex.quote(new_project),)],
            read_only=False)
        assert len(result['printed']) == 1, result['printed']
        uid = result['printed'][0].strip()

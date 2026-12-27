@@ -8,7 +8,7 @@ from __future__ import absolute_import
 from __future__ import unicode_literals
 from __future__ import print_function
 
-import pipes
+import shlex
 
 import gflags as flags  # https://github.com/gflags/python-gflags
 
@@ -28,7 +28,7 @@ class TooBigProtobufTestCase(test_helper.TestHelper):
     FLAGS.pyatdl_allow_infinite_memory_for_protobuf = False
     save_path = self._CreateTmpFile('')
     inputs = ['loadtest -n 100',
-              'save %s' % pipes.quote(save_path)
+              'save %s' % shlex.quote(save_path)
               ]
     self.helpTest(inputs, serialization.TooBigToSaveError)
 
