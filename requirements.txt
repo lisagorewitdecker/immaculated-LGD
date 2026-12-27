@@ -19,7 +19,7 @@ protobuf>=5.29.6
 psycopg2-binary>=2.9.10
 pycparser>=2.22
 PyJWT>=2.15.0
-python-binary-memcached>=0.31.2
+python-binary-memcached>=0.33.0
 python-dateutil>=4.0.0
 python-gflags==3.1.2
 python-http-client>=3.3.7
