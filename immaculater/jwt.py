@@ -1,3 +1,5 @@
+import jwt as pyjwt
+
 from django.utils import timezone
 
 
@@ -32,4 +34,32 @@ def jwt_payload_handler(user):
     slug=slug,
     expires_at=expiry)
   new_model.save()
-  return {"slug": slug, "expiry": expiry.strftime('%s')}
+  return {"slug": slug, "expiry": str(int(expiry.timestamp()))}
+
+
+def jwt_encode_handler(payload):
+  """Replaces django-jwt-auth's encoder, which is incompatible with PyJWT>=2 (encode() returns str there)."""
+  from jwt_auth import settings as jwt_auth_settings
+  token = pyjwt.encode(
+    payload,
+    jwt_auth_settings.JWT_SECRET_KEY,
+    algorithm=jwt_auth_settings.JWT_ALGORITHM)
+  if isinstance(token, bytes):
+    token = token.decode('utf-8')
+  return token
+
+
+def jwt_decode_handler(token):
+  """Replaces django-jwt-auth's decoder, which is incompatible with PyJWT>=2.
+
+  The signature is always verified and only the configured algorithm is accepted (which prevents algorithm
+  confusion attacks such as alg=none).
+  """
+  from jwt_auth import settings as jwt_auth_settings
+  return pyjwt.decode(
+    token,
+    jwt_auth_settings.JWT_SECRET_KEY,
+    algorithms=[jwt_auth_settings.JWT_ALGORITHM],
+    options={'verify_signature': True,
+             'verify_exp': jwt_auth_settings.JWT_VERIFY_EXPIRATION},
+    leeway=jwt_auth_settings.JWT_LEEWAY)

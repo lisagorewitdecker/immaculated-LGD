@@ -1,6 +1,6 @@
-coverage==5.0a8
-flake8==3.7.7
-freezegun==0.3.12
-pytest-cov==2.8.1
-pytest-django==3.4.8
+coverage>=7.6.0
+flake8>=7.1.0
+freezegun>=1.5.1
+pytest-cov>=6.0.0
+pytest-django>=4.9.0
 pytest>=9.0.3

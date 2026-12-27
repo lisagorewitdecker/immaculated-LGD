@@ -1504,7 +1504,7 @@ def api(request):
     return JsonResponse({'pwd': results['pwd'],
                          'printed': results['printed'],
                          'view': results['view']})
-  except immaculater.Error as error:
+  except immaculater.Error:
     logging.exception("Error applying batch of commands in api endpoint")
     return JsonResponse(
         {'immaculater_error': 'An internal error occurred while processing the request.'},
@@ -1839,7 +1839,7 @@ def mergeprotobufs(request):
   if pbreq.HasField('latest'):
     try:
       deserialized_latest = pyatdl_pb2.ToDoList.FromString(pbreq.latest.payload)
-    except message.Error as e:
+    except message.Error:
       logger.exception("Failed to deserialize provided to-do list payload")
       return JsonResponse(
         {"error": "The given to-do list did not serialize due to invalid format."},  # TODO(chandler37): test

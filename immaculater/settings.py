@@ -11,14 +11,17 @@ https://docs.djangoproject.com/en/1.10/ref/settings/
 
 import datetime
 import os
+import warnings
 import dj_database_url
 import sentry_sdk
 
 from sentry_sdk.integrations.django import DjangoIntegration
 
+from django.core.exceptions import ImproperlyConfigured
 from django.core.management.utils import get_random_secret_key
 from django.urls import reverse_lazy
 
+from immaculater import compat  # noqa: F401 (must be imported before INSTALLED_APPS are loaded)
 from immaculater import jwt
 
 
@@ -30,13 +33,19 @@ PROJECT_ROOT = os.path.dirname(os.path.abspath(__file__))
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/1.10/howto/deployment/checklist/ TODO(chandler)
 
-# SECURITY WARNING: keep the secret key used in production secret!
-# Create a line DJANGO_SECRET_KEY=mysecretkey in your ../.env file for 'heroku local web' to see this. Use 'heroku config:set DJANGO_SECRET_KEY=secretkey' to affect it in production.
-SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY') or get_random_secret_key()
-
 # SECURITY WARNING: don't run with debug turned on in production!
 # Using 'heroku local web'? Create a file ../.env with a line 'DJANGO_DEBUG="True"'.
 DEBUG = os.environ.get('DJANGO_DEBUG') == "True"
+
+# SECURITY WARNING: keep the secret key used in production secret!
+# Create a line DJANGO_SECRET_KEY=mysecretkey in your ../.env file for 'heroku local web' to see this. Use 'heroku config:set DJANGO_SECRET_KEY=secretkey' to affect it in production.
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY')
+if not SECRET_KEY:
+    if os.environ.get('DYNO'):  # Heroku sets DYNO; never run production with an unknown or published key.
+        raise ImproperlyConfigured('The DJANGO_SECRET_KEY environment variable must be set.')
+    # Local development and tests: use an ephemeral key. Sessions and JWTs will not survive a restart.
+    warnings.warn('DJANGO_SECRET_KEY is not set; using a random, ephemeral secret key.')
+    SECRET_KEY = get_random_secret_key()
 
 # Application definition
 
@@ -82,6 +91,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'allauth.account.middleware.AccountMiddleware',  # required by django-allauth>=0.56
 ]
 
 ROOT_URLCONF = 'immaculater.urls'
@@ -158,8 +168,9 @@ AUTH_PASSWORD_VALIDATORS = [
 LANGUAGE_CODE = 'en-us'
 TIME_ZONE = 'UTC'
 USE_I18N = True
-USE_L10N = True
 USE_TZ = True
+
+DEFAULT_AUTO_FIELD = 'django.db.models.AutoField'
 
 # Update database configuration with $DATABASE_URL.
 db_from_env = dj_database_url.config(conn_max_age=500)
@@ -197,7 +208,14 @@ STATICFILES_DIRS = [
 
 # Simplified static file serving.
 # https://warehouse.python.org/project/whitenoise/
-STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+STORAGES = {
+    'default': {
+        'BACKEND': 'django.core.files.storage.FileSystemStorage',
+    },
+    'staticfiles': {
+        'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage',
+    },
+}
 
 LOGOUT_REDIRECT_URL = '/todo'
 
@@ -260,6 +278,8 @@ else:
 DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'noreply@localhost')
 
 JWT_PAYLOAD_HANDLER = jwt.jwt_payload_handler
+JWT_ENCODE_HANDLER = jwt.jwt_encode_handler
+JWT_DECODE_HANDLER = jwt.jwt_decode_handler
 
 JWT_EXPIRATION_DELTA = datetime.timedelta(seconds=60 * 60 * 24)
 

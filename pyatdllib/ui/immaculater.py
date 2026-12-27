@@ -25,10 +25,9 @@ from __future__ import print_function
 import base64
 import hashlib
 import os
-import random
+import secrets
 import six
 from six.moves import input
-from six.moves import xrange
 import tempfile
 
 import gflags as flags  # https://code.google.com/p/python-gflags/ now called abseil-py
@@ -50,7 +49,7 @@ def _SingletonDatabasePath():  # pylint: disable=missing-docstring
   try:
     return os.path.join(
       tempfile.gettempdir(),
-      hashlib.md5(pyatld_installation_path.encode('utf-8')).hexdigest(),
+      hashlib.md5(pyatld_installation_path.encode('utf-8'), usedforsecurity=False).hexdigest(),
       'saves',
       'pyatdl_ToDoList_singleton.protobuf')
   except NotImplementedError:  # google_appengine only provides TemporaryFile
@@ -99,7 +98,7 @@ def _Input(prompt):
 
 
 def Base64RandomSlug(num_bits):
-  """Returns a URL-safe slug encoding the given pseudorandom number.
+  """Returns a URL-safe slug encoding a cryptographically secure random number.
 
   Args:
     num_bits: int  # divisible by 8
@@ -108,8 +107,7 @@ def Base64RandomSlug(num_bits):
   """
   if num_bits % 8:
     raise ValueError("The sole argument needs to be a multiple of 8")
-  array = bytearray(random.getrandbits(8) for x in xrange(num_bits // 8))
-  b = base64.urlsafe_b64encode(six.binary_type(array))
+  b = base64.urlsafe_b64encode(secrets.token_bytes(num_bits // 8))
   return b.decode('utf-8').rstrip('=')
 
 
