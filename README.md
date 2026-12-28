@@ -566,7 +566,7 @@ Wouldn't it be nice if we had the following:
 
 ## Copyright
 
-Copyright 2019 David L. Chandler
+Copyright 2019-2026 Lisa M Gorewit-Decker and David L. Chandler
 
 See the LICENSE file in this directory.
 
