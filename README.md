@@ -363,9 +363,12 @@ verification and password-reset messages.
 
 Google and Apple credentials are optional. Set the relevant environment
 variables (Heroku config vars on Heroku); the corresponding buttons appear on
-`/todo/login` only after a provider is configured. A Google or Apple login is
-not automatically merged with an existing password account that uses the same
-email address.
+`/todo/login` only after a provider is configured. When Google or Apple returns
+a verified email address matching an existing account, the social login is
+automatically connected to that account. For security, allauth removes the
+password from an existing account if that local email address has not been
+verified, preventing a previously claimed but unverified address from being
+used to take over the account.
 
 ### Sign In With Slack (allauth)
 

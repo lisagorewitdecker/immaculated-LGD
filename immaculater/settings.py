@@ -250,6 +250,7 @@ def _socialaccount_providers(environ):
                 'secret': google_secret,
             },
             'SCOPE': ['profile', 'email'],
+            'EMAIL_AUTHENTICATION': True,
         }
 
     apple_client_id = environ.get('ALLAUTH_APPLE_CLIENT_ID')
@@ -266,12 +267,14 @@ def _socialaccount_providers(environ):
                     'certificate_key': apple_private_key.replace('\\n', '\n'),
                 },
             },
+            'EMAIL_AUTHENTICATION': True,
         }
 
     return providers
 
 
 SOCIALACCOUNT_PROVIDERS = _socialaccount_providers(os.environ)
+SOCIALACCOUNT_EMAIL_AUTHENTICATION_AUTO_CONNECT = True
 ACCOUNT_LOGIN_METHODS = {'username', 'email'}
 ACCOUNT_SIGNUP_FIELDS = ['email*', 'password1*', 'password2*']
 ACCOUNT_UNIQUE_EMAIL = True
