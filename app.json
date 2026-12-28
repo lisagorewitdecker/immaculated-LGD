@@ -3,7 +3,7 @@
   "description": "A to-do list (Getting Things Done) web app built on Django.",
   "repository": "https://github.com/lisagorewitdecker/immaculated-LGD",
   "keywords": ["python", "django", "gtd", "todo"],
-  "stack": "heroku-24",
+  "stack": "heroku-26",
   "buildpacks": [
     {"url": "heroku/python"}
   ],
