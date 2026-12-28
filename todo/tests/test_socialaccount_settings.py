@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.test import SimpleTestCase
 
 from immaculater.settings import _socialaccount_providers
@@ -29,9 +30,14 @@ class SocialAccountProviderSettingsTest(SimpleTestCase):
       'secret': 'google-secret',
     })
     self.assertEqual(providers['google']['SCOPE'], ['profile', 'email'])
+    self.assertTrue(providers['google']['EMAIL_AUTHENTICATION'])
     self.assertEqual(providers['apple']['APP']['client_id'], 'apple.service.id')
     self.assertEqual(providers['apple']['APP']['secret'], 'apple-key-id')
     self.assertEqual(providers['apple']['APP']['key'], 'apple-team-id')
+    self.assertTrue(providers['apple']['EMAIL_AUTHENTICATION'])
     self.assertEqual(
         providers['apple']['APP']['settings']['certificate_key'],
         '-----BEGIN PRIVATE KEY-----\nprivate-key\n-----END PRIVATE KEY-----')
+
+  def test_verified_social_email_auto_connect_is_enabled(self):
+    self.assertTrue(settings.SOCIALACCOUNT_EMAIL_AUTHENTICATION_AUTO_CONNECT)

@@ -2,6 +2,12 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase, override_settings
 
 
+_STORAGES = {
+    'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+    'staticfiles': {'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage'},
+}
+
+
 @override_settings(
     USE_ALLAUTH=True,
     ROOT_URLCONF='todo.tests.allauth_urls',
@@ -10,8 +16,16 @@ from django.test import TestCase, override_settings
         'allauth.account.auth_backends.AuthenticationBackend',
     ),
     ACCOUNT_EMAIL_VERIFICATION='none',
+    STORAGES=_STORAGES,
 )
 class EmailAccountFlowTest(TestCase):
+  def test_signup_uses_branded_allauth_layout(self):
+    response = self.client.get('/accounts/signup/', secure=True)
+
+    self.assertEqual(response.status_code, 200)
+    self.assertContains(response, 'bootstrap/4.0.0-beta.2/css/bootstrap.min.css')
+    self.assertContains(response, '/static/your_logo.png')
+
   def test_signup_with_email_and_password_logs_user_in(self):
     response = self.client.post('/accounts/signup/', {
       'email': 'new-user@example.com',
