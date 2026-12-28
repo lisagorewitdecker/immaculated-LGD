@@ -45,6 +45,26 @@ class LoginPageTest(TestCase):
     self.assertIn('name="password1"', html)
     self.assertIn('name="password2"', html)
 
+  @override_settings(USE_ALLAUTH=True, EMAIL_ENABLED=True)
+  @mock.patch('todo.views.get_socialaccount_adapter')
+  def test_password_reset_link_when_email_is_enabled(self, get_adapter):
+    get_adapter.return_value.get_provider.side_effect = SocialApp.DoesNotExist
+
+    html = self._get_login_page()
+
+    self.assertIn(
+        'href="%s">Forgot password?</a>' % reverse('account_reset_password'), html)
+
+  @override_settings(USE_ALLAUTH=True, EMAIL_ENABLED=False)
+  @mock.patch('todo.views.get_socialaccount_adapter')
+  def test_password_reset_link_uses_support_when_email_is_disabled(self, get_adapter):
+    get_adapter.return_value.get_provider.side_effect = SocialApp.DoesNotExist
+
+    html = self._get_login_page()
+
+    self.assertIn('href="mailto:', html)
+    self.assertIn('Forgot password?</a>', html)
+
   @override_settings(USE_ALLAUTH=True)
   @mock.patch('todo.views.get_socialaccount_adapter')
   def test_allauth_with_social_apps(self, get_adapter):

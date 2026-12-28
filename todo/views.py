@@ -1302,6 +1302,7 @@ def login(request):
   logout(request)
   d = {"Title": "Login",
        "UseAllauth": settings.USE_ALLAUTH,
+       "EmailEnabled": settings.EMAIL_ENABLED,
        "SocialLogins": _social_logins(request)}
   return TemplateResponse(request, "login_with_slack.html", d)
 
