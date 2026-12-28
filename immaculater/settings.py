@@ -76,6 +76,7 @@ if USE_ALLAUTH:
         'allauth.socialaccount.providers.discord',
         'allauth.socialaccount.providers.facebook',
         'allauth.socialaccount.providers.google',
+        'allauth.socialaccount.providers.apple',
         'allauth.socialaccount.providers.slack',
     ]
 
@@ -228,24 +229,55 @@ SLACK_PIPELINES = [
     'todo.pipelines.register_user',
 ]
 
-if USE_ALLAUTH:
-    LOGIN_REDIRECT_URL = '/todo/'
-    # The "Sign In With Slack" buttons use the allauth Slack provider when
-    # USE_ALLAUTH is True. Configure its credentials either via these
-    # environment variables or via a Slack "Social application" in the Django
-    # admin, but not both. The Slack app's redirect URL must be
-    # https://<your-domain>/accounts/slack/login/callback/
-    if os.environ.get('ALLAUTH_SLACK_CLIENT_ID'):
-        SOCIALACCOUNT_PROVIDERS = {
-            'slack': {
-                'APP': {
-                    'client_id': os.environ['ALLAUTH_SLACK_CLIENT_ID'],
-                    'secret': os.environ.get('ALLAUTH_SLACK_SECRET', ''),
+
+def _socialaccount_providers(environ):
+    providers = {}
+    slack_client_id = environ.get('ALLAUTH_SLACK_CLIENT_ID')
+    if slack_client_id:
+        providers['slack'] = {
+            'APP': {
+                'client_id': slack_client_id,
+                'secret': environ.get('ALLAUTH_SLACK_SECRET', ''),
+            },
+        }
+
+    google_client_id = environ.get('ALLAUTH_GOOGLE_CLIENT_ID')
+    google_secret = environ.get('ALLAUTH_GOOGLE_SECRET')
+    if google_client_id and google_secret:
+        providers['google'] = {
+            'APP': {
+                'client_id': google_client_id,
+                'secret': google_secret,
+            },
+            'SCOPE': ['profile', 'email'],
+        }
+
+    apple_client_id = environ.get('ALLAUTH_APPLE_CLIENT_ID')
+    apple_key_id = environ.get('ALLAUTH_APPLE_KEY_ID')
+    apple_team_id = environ.get('ALLAUTH_APPLE_TEAM_ID')
+    apple_private_key = environ.get('ALLAUTH_APPLE_PRIVATE_KEY')
+    if apple_client_id and apple_key_id and apple_team_id and apple_private_key:
+        providers['apple'] = {
+            'APP': {
+                'client_id': apple_client_id,
+                'secret': apple_key_id,
+                'key': apple_team_id,
+                'settings': {
+                    'certificate_key': apple_private_key.replace('\\n', '\n'),
                 },
             },
         }
-else:
-    LOGIN_URL = '/todo/login'
+
+    return providers
+
+
+SOCIALACCOUNT_PROVIDERS = _socialaccount_providers(os.environ)
+ACCOUNT_LOGIN_METHODS = {'username', 'email'}
+ACCOUNT_SIGNUP_FIELDS = ['email*', 'password1*', 'password2*']
+ACCOUNT_UNIQUE_EMAIL = True
+SOCIALACCOUNT_LOGIN_ON_GET = False
+LOGIN_URL = '/todo/login'
+LOGIN_REDIRECT_URL = '/todo/'
 
 
 if os.environ.get('MEMCACHEDCLOUD_SERVERS'):
