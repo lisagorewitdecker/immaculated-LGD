@@ -25,27 +25,47 @@ class LoginPageTest(TestCase):
     self.assertIn('id="btn-slacklogin" href="%s"' % reverse('slack_auth'), html)
     self.assertIn('id="btn-slacksignup"', html)
     self.assertIn('name="username"', html)
+    self.assertIn('To sign up,', html)
+    self.assertIn('New Account', html)
 
   @override_settings(USE_ALLAUTH=True)
   @mock.patch('todo.views.get_socialaccount_adapter')
-  def test_allauth_without_slack_app_hides_slack_buttons(self, get_adapter):
+  def test_allauth_without_social_apps_shows_email_signup(self, get_adapter):
     get_adapter.return_value.get_provider.side_effect = SocialApp.DoesNotExist
 
     html = self._get_login_page()
 
     self.assertNotIn('btn-slacklogin', html)
     self.assertNotIn('btn-slacksignup', html)
+    self.assertNotIn('btn-googlelogin', html)
+    self.assertNotIn('btn-applelogin', html)
     self.assertIn('name="login"', html)
+    self.assertIn('action="/accounts/signup/?next=%2Ftodo%2F"', html)
+    self.assertIn('name="email"', html)
+    self.assertIn('name="password1"', html)
+    self.assertIn('name="password2"', html)
 
   @override_settings(USE_ALLAUTH=True)
   @mock.patch('todo.views.get_socialaccount_adapter')
-  def test_allauth_with_slack_app(self, get_adapter):
-    provider = get_adapter.return_value.get_provider.return_value
-    provider.get_login_url.return_value = '/accounts/slack/login/?process=login&next=%2Ftodo%2F'
+  def test_allauth_with_social_apps(self, get_adapter):
+    providers = {provider_id: mock.Mock() for provider_id in ('google', 'apple', 'slack')}
+    for provider_id, provider in providers.items():
+      provider.get_login_url.return_value = (
+          '/accounts/%s/login/?process=login&next=%%2Ftodo%%2F' % provider_id)
+
+    def get_provider(request, provider_id):
+      if provider_id not in providers:
+        raise SocialApp.DoesNotExist
+      return providers[provider_id]
+
+    get_adapter.return_value.get_provider.side_effect = get_provider
 
     html = self._get_login_page()
 
-    self.assertIn(
-      'id="btn-slacklogin" href="/accounts/slack/login/?process=login&amp;next=%2Ftodo%2F"', html)
-    self.assertIn('id="btn-slacksignup"', html)
-    provider.get_login_url.assert_called_once_with(mock.ANY, process='login', next='/todo/')
+    for provider_id, provider in providers.items():
+      self.assertIn('id="btn-%slogin"' % provider_id, html)
+      self.assertIn('id="btn-%ssignup"' % provider_id, html)
+      self.assertIn(
+          'action="/accounts/%s/login/?process=login&amp;next=%%2Ftodo%%2F"' % provider_id, html)
+      provider.get_login_url.assert_called_once_with(
+          mock.ANY, process='login', next='/todo/')

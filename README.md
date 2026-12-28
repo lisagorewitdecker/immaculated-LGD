@@ -353,13 +353,19 @@ The Django server is set up to require the use of SSL (HTTPS) at all times.
 
 ## Third-Party Login
 
-Just set the environment variable `USE_ALLAUTH` to `True` (see `heroku config:set`)
-if you want to support login via Slack, Google, Facebook, Discord, and
-Amazon. You must use the admin interface to enter your client ID and client
-secret for each service. Anyone will be able to sign up even without an email
-address (that's configurable) and password resets will be possible via email if
-you've signed up for the Sendgrid heroku addon. Set the environment variable
-`SENDGRID_API_KEY` appropriately.
+Set `USE_ALLAUTH=True` to enable the allauth account pages and the email,
+Slack, Google, and Apple sign-in options documented below. New accounts can be
+created with an email address and password; allauth generates a username, and
+existing username/password accounts can still sign in. Email addresses must be
+unique. Without `SENDGRID_API_KEY`, email verification is disabled and the
+"Forgot password?" link directs users to support; configure SendGrid to send
+verification and password-reset messages.
+
+Google and Apple credentials are optional. Set the relevant environment
+variables (Heroku config vars on Heroku); the corresponding buttons appear on
+`/todo/login` only after a provider is configured. A Google or Apple login is
+not automatically merged with an existing password account that uses the same
+email address.
 
 ### Sign In With Slack (allauth)
 
@@ -384,6 +390,42 @@ Slack apps.
    ```
 
    or add a Slack "Social application" in the Django admin.
+
+### Sign In With Google
+
+1. In the Google Cloud Console, create an OAuth client ID for a **Web
+   application**.
+2. Add this authorized redirect URI:
+   `https://<your-app>.herokuapp.com/accounts/google/login/callback/` (locally,
+   `http://localhost:8000/accounts/google/login/callback/`).
+3. Set the client ID and secret as environment variables:
+
+   ```
+   heroku config:set --app <your-app> \
+     ALLAUTH_GOOGLE_CLIENT_ID=<client-id> \
+     ALLAUTH_GOOGLE_SECRET=<client-secret>
+   ```
+
+The provider requests the user's profile and email. The Google OAuth consent
+screen must allow the app's authorized users (or be published) before sign-in
+works for everyone.
+
+### Sign In With Apple
+
+1. In the Apple Developer portal, enable **Sign in with Apple** for an App ID
+   and create a related **Services ID** for web sign-in.
+2. Configure the Services ID's domain and Return URL as
+   `https://<your-app>.herokuapp.com/accounts/apple/login/callback/` (locally,
+   `http://localhost:8000/accounts/apple/login/callback/`).
+3. Create a Sign in with Apple private key and note its Key ID and your Team ID.
+4. Set `ALLAUTH_APPLE_CLIENT_ID` to the Services ID, `ALLAUTH_APPLE_KEY_ID` to
+   the Key ID, `ALLAUTH_APPLE_TEAM_ID` to your Team ID, and
+   `ALLAUTH_APPLE_PRIVATE_KEY` to the complete `.p8` key contents. In Heroku,
+   enter the private key in **Settings → Config Vars**; literal `\n` sequences
+   are also converted to newlines by the app.
+
+Apple requires an active Apple Developer account. Keep the `.p8` key private;
+the app uses it to create the short-lived client secret required by Apple.
 
 ## Running with Docker and PostgreSQL
 

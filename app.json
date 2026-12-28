@@ -38,6 +38,30 @@
       "description": "Client Secret from the same Slack app.",
       "required": false
     },
+    "ALLAUTH_GOOGLE_CLIENT_ID": {
+      "description": "OAuth 2.0 Client ID for Google Sign-In. Redirect URI: https://<your-app>.herokuapp.com/accounts/google/login/callback/",
+      "required": false
+    },
+    "ALLAUTH_GOOGLE_SECRET": {
+      "description": "OAuth 2.0 Client Secret for Google Sign-In.",
+      "required": false
+    },
+    "ALLAUTH_APPLE_CLIENT_ID": {
+      "description": "Apple Services ID for web Sign in with Apple. Return URL: https://<your-app>.herokuapp.com/accounts/apple/login/callback/",
+      "required": false
+    },
+    "ALLAUTH_APPLE_KEY_ID": {
+      "description": "Key ID for the Apple Sign in with Apple private key.",
+      "required": false
+    },
+    "ALLAUTH_APPLE_TEAM_ID": {
+      "description": "Apple Developer Team ID (the Member ID/App ID Prefix).",
+      "required": false
+    },
+    "ALLAUTH_APPLE_PRIVATE_KEY": {
+      "description": "Contents of the Apple Sign in with Apple .p8 private key. Literal \\n sequences are converted to newlines.",
+      "required": false
+    },
     "DJANGO_ALLOWED_HOSTS": {
       "description": "Comma-separated host names, e.g. <your-app>.herokuapp.com",
       "required": false

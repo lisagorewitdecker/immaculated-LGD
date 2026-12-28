@@ -55,7 +55,6 @@
 
                                     <div class="col-sm-12 controls">
                                       <input type="submit" value="Sign In" class="btn btn-success">
-                                      {% if SlackLoginUrl %}<a id="btn-slacklogin" href="{{ SlackLoginUrl }}" class="btn btn-primary"><i class="fa fa-slack"></i> Sign In With Slack</a>{% endif %}
 
                                     </div>
                                 </div>
@@ -73,6 +72,17 @@
                                 </div>
                             </form>
 
+                            {% if UseAllauth %}
+                              {% for social_login in SocialLogins %}
+                                <form action="{{ social_login.url }}" method="post" class="d-inline">
+                                  {% csrf_token %}
+                                  <button type="submit" id="btn-{{ social_login.id }}login" class="btn btn-primary"><i class="fa fa-{{ social_login.icon }}"></i> Sign In With {{ social_login.name }}</button>
+                                </form>
+                              {% endfor %}
+                            {% elif SocialLogins %}
+                              <a id="btn-slacklogin" href="{{ SocialLogins.0.url }}" class="btn btn-primary"><i class="fa fa-slack"></i> Sign In With Slack</a>
+                            {% endif %}
+
 
 
                         </div>
@@ -85,77 +95,41 @@
                             <div style="float:right; font-size: 85%; position: relative; top:-10px"><a id="signinlink" href="#" onclick="$('#signupbox').hide(); $('#loginbox').show()">Sign In</a></div>
                         </div>
                         <div class="panel-body" >
-			  <form id="signupform" class="form-horizontal" action="/todo/signup/" method="post">
-
-                                <div id="signupalert" style="display:none" class="alert alert-danger">
-                                    <p>Error:</p>
-                                    <span></span>
+                          {% if UseAllauth %}
+                            <form id="signupform" class="form-horizontal" action="/accounts/signup/?next=%2Ftodo%2F" method="post">
+                              {% csrf_token %}
+                              <input type="hidden" name="next" value="/todo/">
+                              <div class="form-group">
+                                <input id="signup-email" type="email" class="form-control" name="email" placeholder="Email address" autocomplete="email" required>
+                              </div>
+                              <div class="form-group">
+                                <input id="signup-password1" type="password" class="form-control" name="password1" placeholder="Password" autocomplete="new-password" required>
+                              </div>
+                              <div class="form-group">
+                                <input id="signup-password2" type="password" class="form-control" name="password2" placeholder="Confirm password" autocomplete="new-password" required>
+                              </div>
+                              <button type="submit" class="btn btn-success">Sign Up With Email</button>
+                            </form>
+                            {% for social_login in SocialLogins %}
+                              <form action="{{ social_login.url }}" method="post" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" id="btn-{{ social_login.id }}signup" class="btn btn-primary"><i class="fa fa-{{ social_login.icon }}"></i> Sign Up With {{ social_login.name }}</button>
+                              </form>
+                            {% endfor %}
+                          {% else %}
+                            <div style="padding-top:20px" class="form-group">
+                              <div class="offset-md-3 col-md-9">
+                                To sign up, <a href="mailto:{{SupportEmail}}">email {{SupportEmail}}</a> with a subject line "New Account".
+                              </div>
+                            </div>
+                            {% if SocialLogins %}
+                              <div style="padding-top:20px" class="form-group">
+                                <div class="offset-md-3 col-md-9">
+                                  <a href="{{ SocialLogins.0.url }}" id="btn-slacksignup" class="btn btn-primary"><i class="fa fa-slack"></i> &nbsp; Sign Up with Slack</a>
                                 </div>
-
-
-
-			  {% comment %}
-                                <div class="form-group">
-                                    <label for="email" class="col-md-3 control-label">Email</label>
-                                    <div class="col-md-9">
-                                        <input type="text" class="form-control" name="email" placeholder="Email Address">
-                                    </div>
-                                </div>
-
-                                <div class="form-group">
-                                    <label for="firstname" class="col-md-3 control-label">First Name</label>
-                                    <div class="col-md-9">
-                                        <input type="text" class="form-control" name="firstname" placeholder="First Name">
-                                    </div>
-                                </div>
-                                <div class="form-group">
-                                    <label for="lastname" class="col-md-3 control-label">Last Name</label>
-                                    <div class="col-md-9">
-                                        <input type="text" class="form-control" name="lastname" placeholder="Last Name">
-                                    </div>
-                                </div>
-                                <div class="form-group">
-                                    <label for="password" class="col-md-3 control-label">Password</label>
-                                    <div class="col-md-9">
-                                        <input type="password" class="form-control" name="passwd" placeholder="Password">
-                                    </div>
-                                </div>
-
-                                <div class="form-group">
-                                    <label for="icode" class="col-md-3 control-label">Invitation Code</label>
-                                    <div class="col-md-9">
-                                        <input type="text" class="form-control" name="icode" placeholder="">
-                                    </div>
-                                </div>
-
-                                <div class="form-group">
-                                    <!-- Button -->
-                                    <div class="offset-md-3 col-md-9">
-                                        <button type="submit" class="btn btn-success"><i class="fa fa-hand-spock-o"></i>Sign up</button>
-
-                                        <span style="margin-left:8px;">or</span>
-                                    </div>
-                                </div>
-                                <div style="border-top: 1px solid #999; padding-top:20px"  class="form-group">
-				{% endcomment %}
-
-                                <div style="padding-top:20px"  class="form-group">
-
-				<div class="offset-md-3 col-md-9">
-				  To sign up, <a href="mailto:{{SupportEmail}}">email {{SupportEmail}}</a> with a subject line "New Account"</a>
-
-                                </div>
-
-                                <div style="padding-top:20px"  class="form-group">
-
-                                    <div class="offset-md-3 col-md-9">
-                                        {% if SlackLoginUrl %}<a href="{{ SlackLoginUrl }}" id="btn-slacksignup" class="btn btn-primary"><i class="fa fa-slack"></i> &nbsp; Sign Up with Slack</a>{% endif %}
-                                    </div>
-
-                                </div>
-
-
-				</form>
+                              </div>
+                            {% endif %}
+                          {% endif %}
                          </div>
                     </div>
 

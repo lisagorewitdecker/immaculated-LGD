@@ -1302,20 +1302,34 @@ def login(request):
   logout(request)
   d = {"Title": "Login",
        "UseAllauth": settings.USE_ALLAUTH,
-       "SlackLoginUrl": _slack_login_url(request)}
+       "SocialLogins": _social_logins(request)}
   return TemplateResponse(request, "login_with_slack.html", d)
 
 
-def _slack_login_url(request):
-  """Returns the URL of the "Sign In With Slack" buttons, or None to hide them."""
+def _social_logins(request):
+  """Returns configured social login buttons for the sign-in page."""
   if not settings.USE_ALLAUTH:
-    return reverse('slack_auth')
-  try:
-    provider = get_socialaccount_adapter(request).get_provider(request, 'slack')
-  except allauth_models.SocialApp.DoesNotExist:
-    # Neither ALLAUTH_SLACK_CLIENT_ID nor a Slack "Social application" is configured.
-    return None
-  return provider.get_login_url(request, process='login', next='/todo/')
+    return [{"id": "slack", "name": "Slack", "icon": "slack",
+             "url": reverse('slack_auth')}]
+
+  social_logins = []
+  providers = [
+    ('google', 'Google', 'google'),
+    ('apple', 'Apple', 'apple'),
+    ('slack', 'Slack', 'slack'),
+  ]
+  for provider_id, name, icon in providers:
+    try:
+      provider = get_socialaccount_adapter(request).get_provider(request, provider_id)
+    except allauth_models.SocialApp.DoesNotExist:
+      continue
+    social_logins.append({
+        "id": provider_id,
+        "name": name,
+        "icon": icon,
+        "url": provider.get_login_url(request, process='login', next='/todo/'),
+    })
+  return social_logins
 
 
 @djpjax.pjax()
