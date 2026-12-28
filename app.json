@@ -27,7 +27,7 @@
       "required": true
     },
     "USE_ALLAUTH": {
-      "description": "Use django-allauth (including the Slack provider behind the 'Sign In With Slack' buttons).",
+      "description": "Enable email/password accounts and configured social sign-in providers. Defaults to True; set False to use legacy authentication.",
       "value": "True"
     },
     "ALLAUTH_SLACK_CLIENT_ID": {
@@ -44,6 +44,36 @@
     },
     "ALLAUTH_GOOGLE_SECRET": {
       "description": "OAuth 2.0 Client Secret for Google Sign-In.",
+      "required": false
+    },
+    "SENDGRID_API_KEY": {
+      "description": "Optional SendGrid API key for account confirmation and password reset emails.",
+      "required": false
+    },
+    "EMAIL_HOST": {
+      "description": "Optional SMTP server hostname; enables email delivery when set.",
+      "required": false
+    },
+    "EMAIL_PORT": {
+      "description": "SMTP server port (defaults to 587).",
+      "value": "587",
+      "required": false
+    },
+    "EMAIL_HOST_USER": {
+      "description": "Optional SMTP username.",
+      "required": false
+    },
+    "EMAIL_HOST_PASSWORD": {
+      "description": "Optional SMTP password.",
+      "required": false
+    },
+    "EMAIL_USE_TLS": {
+      "description": "Use TLS for the SMTP connection (defaults to True).",
+      "value": "True",
+      "required": false
+    },
+    "DEFAULT_FROM_EMAIL": {
+      "description": "Sender address for account confirmation and password reset emails.",
       "required": false
     },
     "ALLAUTH_APPLE_CLIENT_ID": {

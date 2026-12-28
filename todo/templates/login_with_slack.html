@@ -27,7 +27,13 @@
             <div class="panel panel-info" >
                     <div class="panel-heading">
                         <div class="panel-title">Sign In to <img src="{% static Logo %}" alt="{{Brand}}" width=202 height=50></div>
-                        <div style="float:right; font-size: 80%; position: relative; top:-10px"><a href="mailto:{{SupportEmail}}">Forgot password?</a></div>
+                        <div style="float:right; font-size: 80%; position: relative; top:-10px">
+                          {% if UseAllauth and EmailEnabled %}
+                            <a href="{% url 'account_reset_password' %}">Forgot password?</a>
+                          {% else %}
+                            <a href="mailto:{{SupportEmail}}">Forgot password?</a>
+                          {% endif %}
+                        </div>
                     </div>
 
                     <div style="padding-top:30px" class="panel-body" >

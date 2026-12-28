@@ -67,7 +67,7 @@ INSTALLED_APPS = [
     'allauth.account',
     'allauth.socialaccount',
 ]
-USE_ALLAUTH = os.environ.get("USE_ALLAUTH", "False") == "True"
+USE_ALLAUTH = os.environ.get("USE_ALLAUTH", "True") == "True"
 if USE_ALLAUTH:
     INSTALLED_APPS += [
         # TODO(chandler37): remove the old slack auth? Update the slash command
@@ -316,14 +316,21 @@ if DEBUG:
         },
     }
 
+EMAIL_ENABLED = bool(os.environ.get('SENDGRID_API_KEY') or os.environ.get('EMAIL_HOST'))
 if os.environ.get('SENDGRID_API_KEY'):
     EMAIL_BACKEND = 'sendgrid_backend.SendgridBackend'
-    ACCOUNT_EMAIL_VERIFICATION = "optional"
     SENDGRID_API_KEY = os.environ['SENDGRID_API_KEY']
     SENDGRID_SANDBOX_MODE_IN_DEBUG = True
+elif os.environ.get('EMAIL_HOST'):
+    EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+    EMAIL_HOST = os.environ['EMAIL_HOST']
+    EMAIL_PORT = int(os.environ.get('EMAIL_PORT', '587'))
+    EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
+    EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
+    EMAIL_USE_TLS = os.environ.get('EMAIL_USE_TLS', 'True') == 'True'
 else:
     EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
-    ACCOUNT_EMAIL_VERIFICATION = 'none'  # hence our EMAIL_BACKEND is fine.
+ACCOUNT_EMAIL_VERIFICATION = 'optional' if EMAIL_ENABLED else 'none'
 DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'noreply@localhost')
 
 JWT_PAYLOAD_HANDLER = jwt.jwt_payload_handler
