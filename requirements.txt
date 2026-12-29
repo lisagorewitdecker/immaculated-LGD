@@ -24,7 +24,7 @@ python-dateutil>=4.0.0
 python-gflags==3.1.2
 python-http-client>=3.3.7
 python3-openid==3.2.0
-pytz>=2024.2
+pytz>=2026.6
 requests>=2.33.0
 requests-oauthlib>=2.0.0
 sendgrid>=6.11.0
