@@ -33,6 +33,6 @@ six>=1.16.0
 sentry-sdk>=2.8.0
 six>=1.17.0
 sqlparse>=0.6.1
-uhashring>=2.3
+uhashring>=2.5
 urllib3>=2.8.1
 whitenoise>=6.7.0
