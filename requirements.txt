@@ -12,7 +12,7 @@ django-sendgrid-v5>=1.3.1
 django-slack-oauth==1.5.0
 future>=1.0.0
 gunicorn>=22.0.0
-idna>=3.15
+idna>=3.22
 jsonfield>=3.2.0
 oauthlib>=4.0.1
 protobuf>=5.29.6
